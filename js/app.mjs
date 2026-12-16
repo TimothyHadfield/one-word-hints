@@ -36,7 +36,8 @@ function saveBest(cat, count, total) { const b = store.get("owh:best", {}), k = 
 
 // ------------------------------------------------------------------ state
 // L = the one-phone game { s, gid }; NET = the online room (kit) and its last snapshot.
-let L = null, tab = "play", home = "home", err = "", hidden = false, picked = [];
+// covered = one phone, a new list is waiting behind "Pass to <hinter>" so the last hinter doesn't see it.
+let L = null, tab = "play", home = "home", err = "", hidden = false, picked = [], covered = false;
 const NET = { room: null, loading: null, snap: null, busy: false, msg: "" };
 const saveLocal = () => { if (L) store.set("owh:game", L); };
 const netOn = () => !!(NET.snap && ["lobby", "joining", "playing", "finished"].includes(NET.snap.status));
@@ -57,7 +58,7 @@ function startLocal() {
   const n = settings.players, seats = [];
   for (let i = 0; i < n; i++) seats.push({ kind: "human", name: (settings.names[i] || "").trim().slice(0, 12) || "Player " + (i + 1) });
   L = { s: game.setup(n, { cat: settings.cat, count: settings.count, hinter: settings.hinter, local: true }, Math.random, seats), gid: Date.now().toString(36) };
-  err = ""; hidden = false; picked = []; saveLocal(); renderPlay();
+  err = ""; hidden = false; picked = []; covered = true; saveLocal(); renderPlay();
 }
 function quitLocal() {
   if (Profile && L && L.s.phase !== "done") { try { Profile.abandon("g"); } catch (e) { /* ignore */ } }
@@ -148,6 +149,7 @@ function recordEnd(v) {
   const p = v.p, key = v.key + ":" + p.gameNo;
   const done = recorded(); if (done.includes(key)) return;
   store.set("owh:rec", done.concat([key]).slice(-40));
+  store.set("owh:end", { key, prev: bestFor(p.cat, p.count) });   // the best before this game, for "New best"
   saveBest(p.cat, p.count, p.total);
   if (!Profile) return;
   const missed = p.done.filter((d) => !d.got.length).length;
@@ -185,7 +187,7 @@ function playAgain() {
   if (v.mode === "online") { netAct({ t: "again", g: v.p.gameNo }); return; }
   L.s = game.apply(L.s, L.s.people[0], { t: "again", g: L.s.gameNo }, Math.random);
   settings.hinter = L.s.hinter; saveSettings();
-  hidden = false; picked = []; err = ""; saveLocal(); renderGame();
+  hidden = false; picked = []; err = ""; covered = true; saveLocal(); renderGame();
 }
 function revealSound(p) {
   if (!FX) return;
@@ -203,6 +205,7 @@ function renderHome() {
   const names = `<div class="names">${Array.from({ length: n }, (_, i) => `<input class="txt" data-name="${i}" maxlength="12" placeholder="Player ${i + 1}" value="${esc(settings.names[i] || "")}" aria-label="Name of player ${i + 1}">`).join("")}</div>`;
   $("#v-play").innerHTML = `<div class="setup">
     <div class="hero"><img src="icon.svg" alt=""><h1>One Word Hints</h1></div>
+    <p class="tagline">One-word hints, up to 3 a word. Fewest hints wins.</p>
     <button class="btn big warm" data-act="online">Online<span class="sub">each on your own phone</span></button>
     <div class="lbl-row"><span class="label">One phone</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
     <div class="set-grid">
@@ -254,6 +257,9 @@ function renderOnlineHome() {
 
 // ------------------------------------------------------------------ the table
 const costCls = (c) => "c" + Math.min(4, c);
+// " pop" the first time a word's result is drawn, so a later redraw (a tap) doesn't replay the animation
+let popped = "";
+function popFor(id) { if (popped === id) return ""; popped = id; return " pop"; }
 function pipsHTML(used) {
   return `<span class="pips" aria-label="${used} of ${MAX_HINTS} hints">${Array.from({ length: MAX_HINTS }, (_, k) => `<i class="${k < used ? "on" : ""}"></i>`).join("")}</span>`;
 }
@@ -284,11 +290,21 @@ function renderGame(keepInput) {
   const justEnded = !done && !used && lastDone;   // the word before this one, until the first hint of this one
   // ---- the stage
   let stage = "";
+  const cover = v.mode === "local" && covered && !done;
+  const best = bestFor(p.cat, p.count), sofar = p.total + (done ? 0 : used);
   if (done) {
-    const best = bestFor(p.cat, p.count), top = leaders(p.points, p.guessers);
+    const top = leaders(p.points, p.guessers), end = store.get("owh:end", {}), prev = end && end.key === v.key + ":" + p.gameNo ? end.prev : best;
+    const per = (p.total / p.count).toFixed(1).replace(/\.0$/, "");
+    const vsBest = prev == null ? `<div class="muted small">First game for ${esc(catName(p.cat))}, ${p.count} words</div>`
+      : p.total < prev ? `<div class="newbest">New best<span>was ${prev}</span></div>`
+      : p.total === prev ? `<div class="muted small">Ties your best for ${esc(catName(p.cat))}, ${p.count} words</div>`
+      : `<div class="muted small">Best for ${esc(catName(p.cat))}, ${p.count} words: ${plural(prev, "hint")}</div>`;
     stage = `<div class="result win">${plural(p.count, "word")} in ${plural(p.total, "hint")}</div>
+      <div class="muted small">${per} hints a word ·${plural(p.done.filter((d) => d.cost === 1).length, "first-hint word")}</div>
       ${!coop ? `<div class="result">${top.length > 1 ? top.map((i) => esc(names[i])).join(" & ") + " tie" : esc(names[top[0]]) + " wins"} · ${plural(p.points[top[0]], "point")}</div>` : ""}
-      ${best ? `<div class="muted small">Best for ${esc(catName(p.cat))}, ${p.count} words: ${plural(best, "hint")}</div>` : ""}`;
+      ${vsBest}`;
+  } else if (cover) {
+    stage = `<button class="passer" data-act="uncover"><span class="w">Pass to ${esc(hinterName)}</span><span class="sub">Only ${esc(hinterName)} looks · tap to see the first word</span></button>`;
   } else {
     const head = v.word
       ? `<button class="secret${hidden ? " hid" : ""}" data-act="hide" aria-label="${hidden ? "Show the word" : "Hide the word"}"><span class="w">${hidden ? "Tap to show" : esc(v.word)}</span><span class="sub">${hidden ? "word hidden" : "tap to hide"}</span></button>`
@@ -297,8 +313,9 @@ function renderGame(keepInput) {
     let last = "";
     if (lastTry) last = (lastTry.guesses ? guessesHTML(p, lastTry) : "") + `<div class="hint">${p.phase === "guess" ? "" : "Nobody yet. Next hint."}</div>`;
     else if (justEnded) last = (lastDone.tries.at(-1) && lastDone.tries.at(-1).guesses ? guessesHTML(p, lastDone.tries.at(-1)) : "")
-      + `<div class="hint">${lastDone.got.length ? `<b class="good">Got it:</b> ${esc(lastDone.word)} in ${plural(lastDone.cost, "hint")}` : `<b class="bad">Missed:</b> ${esc(lastDone.word)} · +4`}</div>`;
-    stage = `${head}<div class="row cen">${pipsHTML(used)}<span class="muted small">Hint ${Math.min(used + (p.phase === "hint" ? 1 : 0), MAX_HINTS)} of ${MAX_HINTS}</span></div>${typed}${last}`;
+      + `<div class="wres ${lastDone.got.length ? "got" : "miss"}${popFor(v.key + p.gameNo + ":" + p.idx)}"><span class="cost ${costCls(lastDone.cost)}">${lastDone.cost}</span><b>${esc(lastDone.word)}</b><span>${lastDone.got.length ? (lastDone.cost === 1 ? "first hint!" : "in " + plural(lastDone.cost, "hint")) : "missed · +4"}</span></div>`;
+    const hn = Math.min(used + (p.phase === "hint" ? 1 : 0), MAX_HINTS), lastHint = p.phase === "hint" && used + 1 >= MAX_HINTS;
+    stage = `${head}<div class="row cen">${pipsHTML(used)}<span class="small ${lastHint ? "warn" : "muted"}">${lastHint ? "Last hint" : `Hint ${hn} of ${MAX_HINTS}`}</span></div>${typed}${last}`;
   }
   // ---- controls
   let say, phase;
@@ -307,6 +324,8 @@ function renderGame(keepInput) {
   if (done) {
     phase = "Done";
     say = `<div class="cover"><button class="btn big warm" data-act="again">Play again<span class="sub">${esc(names[nextHinter])} hints next</span></button><button class="btn big" data-act="${v.mode === "online" ? "netleave" : "quit"}">Done</button></div>`;
+  } else if (cover) {
+    phase = hinterName + " hints"; say = "";
   } else if (v.mode === "local") {
     phase = "Hint " + Math.min(used + 1, MAX_HINTS) + " of " + MAX_HINTS;
     const missSub = used + 1 >= MAX_HINTS ? "+4, next word" : "another hint";
@@ -332,7 +351,7 @@ function renderGame(keepInput) {
   // keep what someone is typing across a redraw
   const old = $("#hint") || $("#guess"), keep = old ? { id: old.id, v: old.value, f: document.activeElement === old } : null;
   $("#v-play").innerHTML = `<div class="game">
-    <div class="topbar"><span class="rnd">Word<b>${Math.min(p.idx + 1, p.count)}</b>/${p.count}</span><span class="phase">${esc(phase)}</span>${v.code ? `<span class="code-tag">${esc(v.code)}</span>` : ""}<span class="need" title="Hints used so far">${plural(p.total + (done ? 0 : used), "hint")}</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
+    <div class="topbar"><span class="rnd">Word<b>${Math.min(p.idx + 1, p.count)}</b>/${p.count}</span><span class="phase">${esc(phase)}</span>${v.code ? `<span class="code-tag">${esc(v.code)}</span>` : ""}<span class="need${!done && best != null && sofar > best ? " over" : ""}" title="Hints used so far${best != null ? ", your best " + best : ""}">${plural(sofar, "hint")}${!done && best != null ? `<i>/${best}</i>` : ""}</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
     <div class="stage" aria-live="polite">${stage}</div>
     ${who ? `<div class="who-row${p.guessers.length > 4 ? " many" : ""}">${who}</div>` : ""}
     ${say}
@@ -414,6 +433,7 @@ document.addEventListener("click", (e) => {
   else if (a === "netstart") { NET.room.start().then((r) => { if (!r.ok) toast(r.message); }); }
   else if (a === "netcount") { const o = NET.snap.options || {}; netOptions({ count: stepCount(COUNTS.includes(+o.count) ? +o.count : 10, +b.dataset.d) }); }
   else if (a === "hide") { hidden = !hidden; renderGame(); }
+  else if (a === "uncover") { covered = false; FX && FX.play("cardFlip"); renderGame(); }
   else if (a === "got") markLocal(game.publicView(L.s).guessers.length < 2 ? game.publicView(L.s).guessers : picked.slice());
   else if (a === "miss") markLocal([]);
   else if (a === "givehint") giveHint();
