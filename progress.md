@@ -1,11 +1,50 @@
 # One Word Hints: progress
 
 ## START HERE
-Being built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/one-word-hints-brief-2026-12-16.md`.
+Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/one-word-hints-brief-2026-12-16.md`. **Live, build 2** (Settings shows "Build 2"); code commit `f4bfb0e`.
+
+- Live: https://timothyhadfield.github.io/one-word-hints/ (repo TimothyHadfield/one-word-hints, Pages from main / root)
+- Tim's words: `direction.md`. File map and rules for working here: `CLAUDE.md`.
+- The game: one hinter, the rest guess. Per word: one-word hint, guess; right = the word cost 1-3 hints; still wrong after the 3rd hint = 4 (1-hint penalty) and move on. 2 players = a team, fewest hints. 3+ = every right guesser gets a point, most points wins; the hinter's total hints shown separately; the hinter rotates on Play again.
+
+## What is built
+- **Rules** (`js/words.mjs`): forgiving matching (case, spaces, punctuation, accents, simple plurals). Hint check: one word (no spaces; hyphens ok), can't be or contain the word (plural forms and spaced words too). Costs 1/2/3, miss = 4.
+- **Words** (`js/wordlist.mjs`): 22 categories, 64-70 words each, plus Random (each word once, 1,336 words). Draws use only the game's rng, no repeats.
+- **One phone** (works with no accounts): Players 2-8, Words 5/10/15/20, Category, Hinter, names. The hinter holds the phone: the word big (one tap hides it), 3 hint dots, Got it / Missed (2 players) or tap who got it + Got it / Nobody (3+). Word list with cost badges, scores for 3+, done screen with total, winner, best per category + word count (stored on the device), Play again (next hinter).
+- **Online** (`_online` kit, gameId `one-word-hints`, online.js stamp 9e5f984d with Find players + 2-digit codes): the host picks category + words in the lobby; the hinter types hints (checked), guessers type guesses, hidden until all are in, then shown together (right ones green). Turn timeout off (`turnTimeoutSec: 0`). A seat the kit hands to a computer passes (guesser = wrong guess, hinter = gives the word up for 4).
+- Game log (`_profile`, co-op style `par: false`, score = total hints, low is good), 3 achievements. PWA kit (offline one-phone play, update pill). Sound kit. House look copied from Same Word / Bottle Pour.
+
+## Checks run (2026-12-16)
+- `npm test`: 11 pass (matching, hint check, costs, word lists, draws, co-op 1+2+3+4+1=11, 3-player points and secrecy, one-phone marks and rotation, computer seats, 300 random games).
+- `node tools/mutation-check.mjs`: 26 of 26 breaks caught (each test seen failing against broken code).
+- `node tests/local-ui.mjs <live url>`: all ok, WebKit 393x659 and Chromium 1280x800 (hide/show, costs, reload, best, game log, 4 players, no page scroll).
+- `node tests/two-browsers.mjs <live url>`: all ok, three WebKit phones on real Firestore: 2-digit code, join by code and by Find players, hint containing the word refused, guesses hidden until all in, 1 point to the right guesser, 3 misses = 4, total 5 on every phone.
+- `node tools/pwa-check.mjs`: 18/18 (WebKit, live).
+
+## NOT verified
+- A real iPhone (only Safari's engine headless); the iOS keyboard over the hint/guess box.
+- Online with 4+ phones, a full online game to the end + Play again online, host hand-over, a player leaving mid-game (unit-tested only).
+- 8 players on one phone at 393px (names grid scrolls inside the setup panel; not screenshotted).
+- Challenge games (`_profile`): not wired (co-op / no computer, same as Same Word).
+
+## Decisions waiting for Tim (defaults are in place)
+1. Name "One Word Hints" (repo `one-word-hints`).
+2. One phone: the word shows by default, one tap hides it (not hidden by default).
+3. Hints allowed to be part of the word ("cream" for "ice cream"); only hints that contain the whole word are refused.
+4. Online: the host hints first, then it rotates; on one phone the Hinter is picked on the home screen and rotates on Play again.
+5. Achievements: "First list", "Sharp" (10+ words at 1.5 hints a word or fewer), "No misses".
+6. Icon: amber speech bubble with three hint dots on navy.
 
 ## Standing instructions
 - No computer player. No commercial version's name, wording or look.
 - Kit files are unchanged copies (list in CLAUDE.md).
+- Bump `data-version` and every `?v=` in index.html on each deploy.
+
+## Traps
+- The parent folder is not a repo: run git only inside `One_Word_Hints` (or its worktree).
+- The kit never marks a room "finished" (`isOver` is always false) so Play again works.
+- `tests/two-browsers.mjs` uses the real shared Firestore (a throwaway room, left at the end, swept by the kit's expiry). Don't loop it.
+- A test that searches JSON for a word hits object keys ("cat" is a key); the tests look at string values only.
 
 ## Rejected
 - (none yet)
