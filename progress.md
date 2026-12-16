@@ -1,7 +1,7 @@
 # One Word Hints: progress
 
 ## START HERE
-Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/one-word-hints-brief-2026-12-16.md`. **Live, build 2** (Settings shows "Build 2"); code commit `f4bfb0e`.
+Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/one-word-hints-brief-2026-12-16.md`. **Live, build 3** (Settings shows "Build 3"); code commit `968be43` (polish pass, brief `manager-data/briefs/minigames-polish-brief-2026-12-16.md`, review in `docs/review-2026-12-16.md`).
 
 - Live: https://timothyhadfield.github.io/one-word-hints/ (repo TimothyHadfield/one-word-hints, Pages from main / root)
 - Tim's words: `direction.md`. File map and rules for working here: `CLAUDE.md`.
@@ -12,9 +12,11 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/one-word
 - **Words** (`js/wordlist.mjs`): 22 categories, 64-70 words each, plus Random (each word once, 1,336 words). Draws use only the game's rng, no repeats.
 - **One phone** (works with no accounts): Players 2-8, Words 5/10/15/20, Category, Hinter, names. The hinter holds the phone: the word big (one tap hides it), 3 hint dots, Got it / Missed (2 players) or tap who got it + Got it / Nobody (3+). Word list with cost badges, scores for 3+, done screen with total, winner, best per category + word count (stored on the device), Play again (next hinter).
 - **Online** (`_online` kit, gameId `one-word-hints`, online.js stamp 9e5f984d with Find players + 2-digit codes): the host picks category + words in the lobby; the hinter types hints (checked), guessers type guesses, hidden until all are in, then shown together (right ones green). Turn timeout off (`turnTimeoutSec: 0`). A seat the kit hands to a computer passes (guesser = wrong guess, hinter = gives the word up for 4).
+- **Build 3 polish:** one phone, every new list (Start, Play again) waits behind "Pass to <hinter>" (`covered` in app.mjs, not saved: a reload shows the word); each finished word pops up with its cost ("first hint!" / "in 2 hints" / "missed · +4"); the top-bar count shows `/best` for this category+length and turns red past it; done screen shows hints a word, first-hint words, and "New best, was N" / ties / first game (`owh:end` in localStorage keeps the best before this game); "Last hint" on the 3rd hint; home tagline.
 - Game log (`_profile`, co-op style `par: false`, score = total hints, low is good), 3 achievements. PWA kit (offline one-phone play, update pill). Sound kit. House look copied from Same Word / Bottle Pour.
 
 ## Checks run (2026-12-16)
+- Build 3: `node tests/local-ui.mjs` all ok on local and on live build 3 (new checks for the pass cover, result pop, last hint, done stats, first game, `/11` pace, New best; seen failing on live build 2). `npm test` 11 pass, mutation 26/26, pwa-check 18/18 live (pwa-check.json now taps the pass cover), `tests/two-browsers.mjs` all ok on live build 3 (one earlier run timed out on a click, rerun passed).
 - `npm test`: 11 pass (matching, hint check, costs, word lists, draws, co-op 1+2+3+4+1=11, 3-player points and secrecy, one-phone marks and rotation, computer seats, 300 random games).
 - `node tools/mutation-check.mjs`: 26 of 26 breaks caught (each test seen failing against broken code).
 - `node tests/local-ui.mjs <live url>`: all ok, WebKit 393x659 and Chromium 1280x800 (hide/show, costs, reload, best, game log, 4 players, no page scroll).
@@ -34,6 +36,9 @@ Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/one-word
 4. Online: the host hints first, then it rotates; on one phone the Hinter is picked on the home screen and rotates on Play again.
 5. Achievements: "First list", "Sharp" (10+ words at 1.5 hints a word or fewer), "No misses".
 6. Icon: amber speech bubble with three hint dots on navy.
+7. (build 3) A pass cover before each new list on one phone (one extra tap per game).
+8. (build 3) Pace vs best shown during the game (`6 hints/11`), red once past the best.
+9. (build 3) No per-word timer (would add pressure, but changes the game's feel). Default: none.
 
 ## Standing instructions
 - No computer player. No commercial version's name, wording or look.

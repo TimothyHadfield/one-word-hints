@@ -2,7 +2,7 @@
   "repo": "one-word-hints",
   "ready": "!!(window.OneWordHints && document.querySelector('#v-play [data-act=local], #v-play .game'))",
   "play": [
-    "(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)), q = (s) => document.querySelector(s); if (!window.OneWordHints.L) { q('#v-play [data-act=local]').click(); await w(200); } window.__t = window.OneWordHints.L.s.done.reduce((a, d) => a + d.tries.length, 0) + window.OneWordHints.L.s.tries.length; q('[data-act=miss]').click(); await w(100); })()"
+    "(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)), q = (s) => document.querySelector(s); if (!window.OneWordHints.L) { q('#v-play [data-act=local]').click(); await w(200); } if (q('.passer')) { q('.passer').click(); await w(100); } window.__t = window.OneWordHints.L.s.done.reduce((a, d) => a + d.tries.length, 0) + window.OneWordHints.L.s.tries.length; q('[data-act=miss]').click(); await w(100); })()"
   ],
   "played": "(() => { const L = window.OneWordHints.L; return !!(L && L.s.done.reduce((a, d) => a + d.tries.length, 0) + L.s.tries.length > window.__t); })()",
   "safe": "(() => { document.querySelector('#tabs [data-tab=settings]').click(); const b = document.querySelector('#v-settings [data-act=quit]'); if (b) b.click(); })()",

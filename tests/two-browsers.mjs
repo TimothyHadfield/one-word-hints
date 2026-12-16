@@ -59,7 +59,7 @@ try {
   const p1 = await pub(H);
   ok(p1.done[0].cost === 1 && p1.points[1] === 1 && p1.points[2] === 0, "word 1: cost 1, Ann 1 point, Bo 0");
   await A.page.waitForSelector(".grp.win");
-  ok(/Got it/.test(await B.page.textContent(".stage")) && (await B.page.textContent(".stage")).includes(w1), "Bo sees both guesses and the word after the reveal");
+  ok(/first hint!/.test(await B.page.textContent(".stage .wres")) && (await B.page.textContent(".stage .wres")).includes(w1), "Bo sees both guesses and the word after the reveal");
   await shot(B, "4-reveal"); await shot(H, "4-reveal");
   // word 2: nobody three times -> 4
   for (let k = 0; k < 3; k++) {
