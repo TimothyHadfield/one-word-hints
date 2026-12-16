@@ -332,7 +332,7 @@ function renderGame(keepInput) {
   // keep what someone is typing across a redraw
   const old = $("#hint") || $("#guess"), keep = old ? { id: old.id, v: old.value, f: document.activeElement === old } : null;
   $("#v-play").innerHTML = `<div class="game">
-    <div class="topbar"><span class="rnd">Word<b>${Math.min(p.idx + 1, p.count)}</b>/${p.count}</span><span class="phase">${esc(phase)}</span>${v.code ? `<span class="code-tag">${esc(v.code)}</span>` : ""}<span class="need" title="Hints used so far">${plural(p.total, "hint")}</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
+    <div class="topbar"><span class="rnd">Word<b>${Math.min(p.idx + 1, p.count)}</b>/${p.count}</span><span class="phase">${esc(phase)}</span>${v.code ? `<span class="code-tag">${esc(v.code)}</span>` : ""}<span class="need" title="Hints used so far">${plural(p.total + (done ? 0 : used), "hint")}</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
     <div class="stage" aria-live="polite">${stage}</div>
     ${who ? `<div class="who-row${p.guessers.length > 4 ? " many" : ""}">${who}</div>` : ""}
     ${say}
