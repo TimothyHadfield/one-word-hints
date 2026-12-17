@@ -111,7 +111,7 @@ let findWired = false;
 function wireFind() {
   if (findWired) return;
   findWired = true;
-  import(ONLINE_URL).then((m) => m.findPlayers({ online: loadNet, code: "#netCode", join: '[data-act="netjoin"]', create: '[data-act="netcreate"]' }))
+  import(ONLINE_URL).then((m) => m.findPlayers({ online: loadNet, code: "#netCode", join: '[data-act="netjoin"]', create: '[data-act="netcreate"]', after: "#netName" }))
     .catch(() => { findWired = false; });
 }
 async function netAct(a) {
@@ -206,8 +206,8 @@ function renderHome() {
   $("#v-play").innerHTML = `<div class="setup">
     <div class="hero"><img src="icon.svg" alt=""><h1>One Word Hints</h1></div>
     <p class="tagline">One-word hints, up to 3 a word. Fewest hints wins.</p>
-    <button class="btn big warm" data-act="online">Online<span class="sub">each on your own phone</span></button>
-    <div class="lbl-row"><span class="label">One phone</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
+    <button class="btn big warm" data-act="online">Online: your own phones<span class="sub">near or far · type hints and guesses</span></button>
+    <div class="lbl-row"><span class="label">Together: one phone</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
     <div class="set-grid">
       <div class="stepper"><span>Players</span><div class="row"><button class="btn small" data-step="players" data-d="-1" aria-label="Fewer players" ${n <= MIN_PLAYERS ? "disabled" : ""}>−</button><b class="num">${n}</b><button class="btn small" data-step="players" data-d="1" aria-label="More players" ${n >= MAX_PLAYERS ? "disabled" : ""}>+</button></div></div>
       <div class="stepper"><span>Words</span><div class="row"><button class="btn small" data-step="count" data-d="-1" aria-label="Fewer words" ${settings.count <= COUNTS[0] ? "disabled" : ""}>−</button><b class="num">${settings.count}</b><button class="btn small" data-step="count" data-d="1" aria-label="More words" ${settings.count >= COUNTS.at(-1) ? "disabled" : ""}>+</button></div></div>
@@ -216,7 +216,7 @@ function renderHome() {
     </div>
     ${names}
     <div class="muted small" style="text-align:center">${n === 2 ? "Together: fewest hints" : "Most points wins · hinter: fewest hints"}${best ? ` · Best ${best}` : ""}</div>
-    <button class="btn big primary" data-act="local">Start<span class="sub">the hinter holds the phone</span></button>
+    <button class="btn big primary" data-act="local">Start<span class="sub">the hinter holds the phone, hints out loud</span></button>
     <div class="links"><button class="btn small ghost" data-act="rules">How to play</button><button class="btn small ghost pf-open" data-act="stats">${Profile ? Profile.avatarSVG(Profile.avatar, 22) : ""}My stats</button></div>
   </div>`;
 }
@@ -257,9 +257,10 @@ function renderOnlineHome() {
 
 // ------------------------------------------------------------------ the table
 const costCls = (c) => "c" + Math.min(4, c);
-// " pop" the first time a word's result is drawn, so a later redraw (a tap) doesn't replay the animation
+// " popin" the first time a word's result is drawn, so a later redraw (a tap) doesn't replay the animation.
+// Not "pop": .pop is the floating pop-up style (position: fixed), which made the result cover the next word.
 let popped = "";
-function popFor(id) { if (popped === id) return ""; popped = id; return " pop"; }
+function popFor(id) { if (popped === id) return ""; popped = id; return " popin"; }
 function pipsHTML(used) {
   return `<span class="pips" aria-label="${used} of ${MAX_HINTS} hints">${Array.from({ length: MAX_HINTS }, (_, k) => `<i class="${k < used ? "on" : ""}"></i>`).join("")}</span>`;
 }

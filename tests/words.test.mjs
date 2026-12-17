@@ -61,6 +61,23 @@ test("the word lists: 20+ categories, 60+ words each, no repeats in a category, 
   assert.ok(all.length > 1000, "Random pool: " + all.length);
 });
 
+test("every secret word is one word: no spaces, no hyphens (Tim 12-16)", () => {
+  const multi = [];
+  for (const c of CATEGORIES) for (const w of c.words) if (!/^[a-z]+$/.test(w)) multi.push(`${c.name}: "${w}"`);
+  for (const w of poolFor("random")) if (!/^[a-z]+$/.test(w)) multi.push(`Random: "${w}"`);
+  assert.deepEqual(multi, [], `${multi.length} multi-word entries`);
+});
+
+test("Marvel and Christmas categories exist with 40+ / 60+ words", () => {
+  const m = CATEGORIES.find((c) => c.id === "marvel"), x = CATEGORIES.find((c) => c.id === "christmas");
+  assert.ok(m && m.name === "Marvel", "Marvel category");
+  assert.ok(x && x.name === "Christmas", "Christmas category");
+  assert.ok(m.words.length >= 40, "Marvel words: " + m.words.length);
+  assert.ok(x.words.length >= 60, "Christmas words: " + x.words.length);
+  const rk = new Set(poolFor("random").map(wordKey));
+  for (const w of m.words.concat(x.words)) assert.ok(rk.has(wordKey(w)), "in Random: " + w);
+});
+
 test("draws: the right number, no repeats, only from the category, replayable from the rng", () => {
   for (const c of CATEGORIES) for (const n of COUNTS) {
     const d = drawWords(c.id, n, seeded(n * 7 + c.id.length));
