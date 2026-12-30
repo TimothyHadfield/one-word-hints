@@ -7,7 +7,7 @@ import { CATEGORIES, RANDOM, COUNTS, catName } from "./wordlist.mjs";
 import { backButton, panels, askHTML } from "./back.mjs";
 
 const FX = window.FX, Profile = window.Profile;
-const ONLINE_URL = "./online.js?v=f6b7aa0c";   // node _online/tools/stamp.mjs
+const ONLINE_URL = "./online.js?v=7fa634ee";   // node _online/tools/stamp.mjs
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clamp = (v, lo, hi, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
