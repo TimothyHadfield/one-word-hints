@@ -4,6 +4,7 @@
 import { game, MIN_PLAYERS, MAX_PLAYERS } from "./game.mjs";
 import { hintProblem, cleanWord, wordKey, leaders, MAX_HINTS, MAX_LEN } from "./words.mjs";
 import { CATEGORIES, RANDOM, COUNTS, catName } from "./wordlist.mjs";
+import { backButton, panels, askHTML } from "./back.mjs";
 
 const FX = window.FX, Profile = window.Profile;
 const ONLINE_URL = "./online.js?v=9e5f984d";   // node _online/tools/stamp.mjs
@@ -463,6 +464,20 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && e.target.id === "netCode") { e.preventDefault(); netGo("join"); }
 });
 
+// ------------------------------------------------------------------ the phone's Back button
+function askLeave() {
+  if (netOn()) openSheet(askHTML("Leave the room?", "Leave", "netleave"));
+  else if (L.s.phase === "done") quitLocal();
+  else openSheet(askHTML("Quit this game?", "Quit", "quit"));
+}
+function wireBack() {
+  backButton([
+    ...panels({ Profile, closeSheet, tab: () => tab, setTab }),
+    [() => L || netOn(), askLeave],
+    [() => !L && !netOn() && home !== "home", () => { home = "home"; renderPlay(); }],
+  ]);
+}
+
 // ------------------------------------------------------------------ boot
 function boot() {
   if (FX) FX.init({ game: "one-word-hints", accent: "#f0b354" });
@@ -480,7 +495,7 @@ function boot() {
   const saved = store.get("owh:game", null);
   if (saved && saved.s && saved.s.v === 1 && Array.isArray(saved.s.words)) L = saved; else store.del("owh:game");
   if (Profile) { try { Profile.settle(!!L, "g"); } catch (e) { /* ignore */ } }
-  setTab("play");
+  setTab("play"); wireBack();
   // back into the room after a reload (loads the kit only if this browser was in one)
   try { if (localStorage.getItem("online.one-word-hints")) loadNet().then((o) => o.resume()).catch(() => {}); } catch (e) { /* no storage */ }
   if (window.PWA) PWA.safeToReload = () => !netOn() && !$(".sheet-back") && (!L || L.s.phase === "done") && !(document.activeElement && document.activeElement.closest && document.activeElement.closest("input"));

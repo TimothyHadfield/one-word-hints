@@ -16,3 +16,6 @@
 - Lists: 521 multi-word entries (incl. Random) replaced with single words; Marvel 75, Christmas 70; all 24 categories 63-75 words.
 - Glitch: the result chip used class `pop` for its animation, but `.pop` is the floating pop-up style (`position: fixed; z-index: 70`), so it floated over the next word. Renamed to `popin`. New `tests/gotit-ui.mjs` (36 fails on build 3, 0 after).
 - Home: "Online: your own phones" / "Together: one phone"; Find players now above Make a room.
+
+## 2026-12-30 — new-user fix, build 5 (builder, manager's brief)
+- Asked: Back left the site while a panel or a game was open. Fixed; `js/back.mjs` and `tests/back-ui.mjs` are the same files in all 8 mini games.

@@ -1,6 +1,12 @@
 # One Word Hints: progress
 
 ## START HERE
+**Live now: build 5 (2026-12-30), a fix from a new-user test.** Older build notes follow.
+- **Back button** (`js/back.mjs`, the same file in all 8 mini games): the phone's Back closes what is open one layer at a time (rules, My stats, Settings, the Online screen) and asks "Quit this game?" / "Leave the room?" instead of leaving the site. `wireBack()` in app.mjs lists the layers: a new panel needs a line there.
+- Letter tails (g, p, y) on the small button lines are no longer cut.
+- Checks: new `tests/back-ui.mjs` 36 (fails on build 4), `npm test`, mutation, `tests/local-ui.mjs`, `tests/gotit-ui.mjs`. Not run: the real-Firestore test; Back in a live room on two real phones.
+- **Tim's calls (plainest built):** the two questions' wording.
+
 Built 2026-12-16 by one builder from `Code Projects/manager-data/briefs/one-word-hints-brief-2026-12-16.md`. **Live, build 4** (Settings shows "Build 4"): every secret word is one word, Marvel + Christmas added, the "Got it" glitch fixed, home wording "Online: your own phones" / "Together: one phone". Build 3 = polish pass (`docs/review-2026-12-16.md`).
 
 - Live: https://timothyhadfield.github.io/one-word-hints/ (repo TimothyHadfield/one-word-hints, Pages from main / root)
