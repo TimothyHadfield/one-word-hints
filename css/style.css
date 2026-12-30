@@ -229,3 +229,11 @@ nav.tabs .brand { display: none; }
 .newbest { font-size: 20px; font-weight: 900; color: var(--accent-warm); animation: pop .6s ease-out .2s both; display: flex; align-items: baseline; gap: 8px; }
 .newbest span { font-size: 13px; font-weight: 600; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .wres.popin, .newbest { animation: none; } }
+/* the game's icon at the top left: opens the menu of all games (on a laptop the tab bar has it) */
+.hub { position: relative; flex: none; display: block; width: 26px; height: 26px; }
+.hub img, .hero .hub img { display: block; width: 26px; height: 26px; border-radius: 6px; }
+.hub::after { content: ""; position: absolute; inset: -8px -10px -8px -8px; }
+.hero { position: relative; } .hero .hub { position: absolute; left: 0; top: 50%; margin-top: -13px; }
+@media (max-width: 899px) { .hero > img { display: none; } }
+@media (min-width: 900px) { .hub { display: none; } }
+@media (max-width: 380px) { .topbar { gap: 5px; } .topbar .phase { font-size: 13px; } .topbar .need { padding: 3px 6px; } .hero h1 { font-size: 30px; } }

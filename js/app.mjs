@@ -205,7 +205,7 @@ function renderHome() {
   const nm = (i) => (settings.names[i] || "").trim() || "Player " + (i + 1);
   const names = `<div class="names">${Array.from({ length: n }, (_, i) => `<input class="txt" data-name="${i}" maxlength="12" placeholder="Player ${i + 1}" value="${esc(settings.names[i] || "")}" aria-label="Name of player ${i + 1}">`).join("")}</div>`;
   $("#v-play").innerHTML = `<div class="setup">
-    <div class="hero"><img src="icon.svg" alt=""><h1>One Word Hints</h1></div>
+    <div class="hero"><a class="hub" href="../" aria-label="All games"><img src="icon.svg" alt=""></a><img src="icon.svg" alt=""><h1>One Word Hints</h1></div>
     <p class="tagline">One-word hints, up to 3 a word. Fewest hints wins.</p>
     <button class="btn big warm" data-act="online">Online: your own phones<span class="sub">near or far · type hints and guesses</span></button>
     <div class="lbl-row"><span class="label">Together: one phone</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
@@ -252,7 +252,7 @@ function renderOnlineHome() {
       ${NET.msg ? `<p class="bad small" style="text-align:center">${esc(NET.msg)}</p>` : ""}
       <button class="btn small ghost" data-act="home">Back</button>`;
   }
-  $("#v-play").innerHTML = `<div class="setup"><div class="hero"><img src="icon.svg" alt=""><h1>One Word Hints</h1></div>${body}</div>`;
+  $("#v-play").innerHTML = `<div class="setup"><div class="hero"><a class="hub" href="../" aria-label="All games"><img src="icon.svg" alt=""></a><img src="icon.svg" alt=""><h1>One Word Hints</h1></div>${body}</div>`;
   if ($("#netCode")) wireFind();
 }
 
@@ -353,7 +353,7 @@ function renderGame(keepInput) {
   // keep what someone is typing across a redraw
   const old = $("#hint") || $("#guess"), keep = old ? { id: old.id, v: old.value, f: document.activeElement === old } : null;
   $("#v-play").innerHTML = `<div class="game">
-    <div class="topbar"><span class="rnd">Word<b>${Math.min(p.idx + 1, p.count)}</b>/${p.count}</span><span class="phase">${esc(phase)}</span>${v.code ? `<span class="code-tag">${esc(v.code)}</span>` : ""}<span class="need${!done && best != null && sofar > best ? " over" : ""}" title="Hints used so far${best != null ? ", your best " + best : ""}">${plural(sofar, "hint")}${!done && best != null ? `<i>/${best}</i>` : ""}</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
+    <div class="topbar"><a class="hub" href="../" aria-label="All games"><img src="icon.svg" alt=""></a><span class="rnd">Word<b>${Math.min(p.idx + 1, p.count)}</b>/${p.count}</span><span class="phase">${esc(phase)}</span>${v.code ? `<span class="code-tag">${esc(v.code)}</span>` : ""}<span class="need${!done && best != null && sofar > best ? " over" : ""}" title="Hints used so far${best != null ? ", your best " + best : ""}">${plural(sofar, "hint")}${!done && best != null ? `<i>/${best}</i>` : ""}</span><button class="q" data-act="rules" aria-label="How to play">?</button></div>
     <div class="stage" aria-live="polite">${stage}</div>
     ${who ? `<div class="who-row${p.guessers.length > 4 ? " many" : ""}">${who}</div>` : ""}
     ${say}
