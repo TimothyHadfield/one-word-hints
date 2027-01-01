@@ -1,7 +1,8 @@
 # One Word Hints: progress
 
 ## START HERE
-**Live now: build 5 (2026-12-30), a fix from a new-user test.** Older build notes follow.
+**Live now: build 13 (2027-01-01), the current shared kits** (online e980ca45, profile 2.5.2, fx 1.0.4). Back calls off a join that is still waiting for the host (`NET.joining`), and leaving it says nothing. Checks: `manager-data/briefs/kit-rollout-2026-12-31.md`.
+**Build 5 (2026-12-30), a fix from a new-user test.** Older build notes follow.
 - **Back button** (`js/back.mjs`, the same file in all 8 mini games): the phone's Back closes what is open one layer at a time (rules, My stats, Settings, the Online screen) and asks "Quit this game?" / "Leave the room?" instead of leaving the site. `wireBack()` in app.mjs lists the layers: a new panel needs a line there.
 - Letter tails (g, p, y) on the small button lines are no longer cut.
 - Checks: new `tests/back-ui.mjs` 36 (fails on build 4), `npm test`, mutation, `tests/local-ui.mjs`, `tests/gotit-ui.mjs`. Not run: the real-Firestore test; Back in a live room on two real phones.
